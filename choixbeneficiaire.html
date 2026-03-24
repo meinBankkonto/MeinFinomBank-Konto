@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Begünstigter - SEPA-Überweisung</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-negative: #FF4D4D;
+            --button-bg: #2b2b2b;
+            --input-bg: #2b2b2b; /* Hintergrund der Suchleiste */
+            --input-text-color: #ffffff;
+            --input-placeholder-color: #888;
+            --add-benef-bg: #2b2b2b; /* Hintergrund der Karte "Neuen Begünstigten hinzufügen" */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .beneficiary-container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px; /* Simuliert die Breite eines Handybildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Kopfzeile */
+        .beneficiary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-top: 10px;
+        }
+
+        .beneficiary-header .back-arrow {
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .beneficiary-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .beneficiary-header .cancel-button {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Suchleiste */
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 15px 12px 45px; /* Platz für das Suchsymbol */
+            background-color: var(--input-bg);
+            border: none;
+            border-radius: 10px;
+            color: var(--input-text-color);
+            font-size: 1em;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--input-placeholder-color);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--input-placeholder-color);
+            font-size: 1.1em;
+        }
+
+        /* Karte "Neuen Begünstigten hinzufügen" */
+        .add-beneficiary-card {
+            background-color: var(--add-benef-bg);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-decoration: none; /* Für den Link */
+            color: inherit; /* Um die Textfarbe zu erben */
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .add-beneficiary-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .add-beneficiary-card .add-icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--text-light-gray); /* Farbe des grau-weißen Kreises */
+            color: var(--bg-dark); /* Farbe des schwarzen Pluszeichens */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .add-beneficiary-card .add-text {
+            font-size: 1em;
+            font-weight: bold;
+            flex-grow: 1;
+        }
+
+        .add-beneficiary-card .arrow-icon {
+            font-size: 1.2em;
+            color: var(--text-light-gray);
+        }
+
+        /* Begünstigtenliste (Auskommentiert wie gewünscht, um die Liste standardmäßig nicht anzuzeigen) */
+        /*
+        .beneficiary-list {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .beneficiary-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #2b2b2b;
+        }
+
+        .beneficiary-item:last-child {
+            border-bottom: none;
+        }
+
+        .beneficiary-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        .beneficiary-iban {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-bottom: 3px;
+        }
+
+        .beneficiary-swift {
+            font-size: 0.85em;
+            color: var(--text-light-gray);
+        }
+        */
+    </style>
+</head>
+<body>
+
+    <div class="beneficiary-container">
+        <header class="beneficiary-header">
+            <a href="choixtypevirement.html" class="back-arrow"><i class="fas fa-chevron-left"></i></a>
+            <h1>Begünstigter</h1>
+            <a href="effectuervirement.html" class="cancel-button">Abbrechen</a>
+        </header>
+
+        <div class="search-bar">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" placeholder="Einen Begünstigten suchen">
+        </div>
+
+        <a href="ajouterbeneficiaire.html" class="add-beneficiary-card">
+            <div class="add-icon-wrapper">
+                <i class="fas fa-plus"></i>
+            </div>
+            <span class="add-text">Einen neuen Begünstigten hinzufügen</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+        </a>
+
+        </div>
+
+</body>
+</html>

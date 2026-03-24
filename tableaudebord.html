@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bedienfeld - Meine Bank</title>
+
+    <style>
+        /* Variablen für Farben zur einfacheren Anpassung */
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50; /* Oder der exakte Grünton vom Bild */
+            --red-warning: #FF0000; /* Kann ein dunklerer Ton für den Hintergrund sein, z.B. #CC0000 */
+            --warning-bg-light: #FF6666; /* Hintergrundfarbe für das Ausrufezeichen-Kreis */
+            --orange-icon: #FF6600; /* Farbe für das F-Symbol, falls kein Bild vorhanden */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex-grow: 1;
+            padding: 20px;
+            padding-bottom: 90px; /* Platz für die untere Navigationsleiste */
+            max-width: 500px; /* Simuliert die Breite eines Handybildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Kopfbereich Sektion */
+        .header {
+            display: flex;
+            justify-content: flex-start; /* Links ausrichten */
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 10px 0;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 1em;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .profile-icon {
+            background-color: #555; /* Hintergrundfarbe des 'B' Icons */
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8em;
+            margin-right: 10px;
+        }
+
+        .profile-name {
+            margin-right: 10px;
+            white-space: nowrap; /* Verhindert Zeilenumbruch beim Namen */
+            overflow: hidden; /* Blendet Text aus, der überläuft */
+            text-overflow: ellipsis; /* Setzt Ellipsen bei zu langem Text */
+            max-width: 150px; /* Begrenzte Breite, um das Icon nicht zu verschieben */
+        }
+
+        .dropdown-icon {
+            font-size: 0.8em;
+            color: var(--text-light-gray);
+        }
+
+        /* Abschnitt Saldo */
+        .balance-section {
+            margin-bottom: 30px;
+        }
+
+        .balance-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .balance-title {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-right: 10px;
+        }
+
+        .eye-icon {
+            margin-left: auto; /* Schiebt das Augensymbol ganz nach rechts */
+            color: var(--text-light-gray);
+            font-size: 1.1em;
+            cursor: pointer; /* Zeigt an, dass das Symbol klickbar ist */
+        }
+
+        .main-balance {
+            font-size: 2.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Stile zum Maskieren des Textes */
+        .masked-text {
+            /* Ersetzt Text durch Punkte (oder einen Block) */
+            background-color: var(--text-light-gray);
+            color: transparent; /* Macht den Text unsichtbar */
+            border-radius: 4px;
+            display: inline-block; /* Damit Hintergrundfarbe die Textbreite erfasst */
+            min-width: 80px; /* Mindestbreite für die Punkte */
+            height: 1.2em; /* Höhe für die Punkte */
+            vertical-align: middle; /* Richtet die Punkte mit dem Text aus */
+        }
+        
+        /* HINWEIS: ::after wurde in .masked-text nicht hinzugefügt, um dem Original treu zu bleiben. */
+        /* Wenn feste Maskierungspunkte gewünscht sind, muss ein internes span-Element mit diesen Punkten hinzugefügt werden. */
+        /* Beispiel: <span class="masked-text"><span class="dots">••••••</span></span> */
+        /* Und .masked-text .dots stylen */
+
+
+        /* Gemeinsamer Stil für Wallet-Elemente */
+        .wallet-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* Zusatz, um das div klickbar wie einen Link zu machen, ohne Standard-Dekoration */
+            text-decoration: none; 
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .wallet-item:last-of-type {
+            margin-bottom: 0; /* Kein unterer Abstand beim letzten Element */
+        }
+
+        .wallet-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .wallet-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .wallet-icon {
+            width: 28px; /* Größe der Wallet-Icons */
+            height: 28px;
+            border-radius: 5px; /* Leicht abgerundet für die (Flaggen-)Icons */
+            object-fit: cover;
+            margin-right: 15px;
+        }
+
+        /* Spezieller Stil für das F-Icon, wenn es ein Bild ist (f-icon-img) */
+        .f-icon-img {
+            background-color: var(--orange-icon); /* Hintergrund hinter dem Bild, falls transparent */
+            border-radius: 50%; /* Falls das Bild selbst nicht rund ist */
+            padding: 2px; /* Kleiner Padding, falls das Bild klein ist */
+        }
+
+        .wallet-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .wallet-amount {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        /* Anpassung für maskierte Wallet-Beträge */
+        .wallet-amount .masked-text {
+             min-width: 60px; /* Anpassung je nach Betraglänge */
+             height: 1.1em;
+        }
+        /* HINWEIS: Auch hier kein ::after, um dem Original treu zu bleiben */
+
+
+        .arrow-icon {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+        }
+
+        /* Abschnitt Internationale Wallets */
+        .international-wallets {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--text-light-gray);
+            margin-bottom: 15px;
+        }
+
+        .all-wallets-btn {
+            background-color: var(--card-bg);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1em;
+            color: var(--green-accent);
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .btn-icon {
+            margin-right: 10px;
+        }
+
+        /* Warnbereich Sektion */
+        .warning-section {
+            background-color: var(--red-warning); /* Rote Hintergrundfarbe */
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: flex-start; /* Inhalt oben ausrichten falls Icon größer */
+        }
+
+        .warning-content {
+            flex-grow: 1;
+            margin-right: 15px;
+        }
+
+        .warning-content p {
+            margin: 0;
+            line-height: 1.4;
+            font-size: 0.9em;
+        }
+
+        .warning-content strong {
+            font-size: 1.1em;
+            display: block; /* Sorgt dafür, dass die Überschrift in eigener Zeile steht */
+            margin-bottom: 5px;
+        }
+
+        .warning-icon-container {
+            width: 40px; /* Blockgröße für das Icon */
+            height: 40px;
+            background-color: var(--warning-bg-light); /* Hintergrundfarbe des Kreises */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0; /* Verhindert, dass der Icon-Container schrumpft */
+        }
+
+        .warning-exclamation-icon {
+            color: var(--text-color); /* Farbe des weißen Ausrufezeichens */
+            font-size: 1.5em; /* Größe des Icons bei Bedarf anpassen */
+        }
+
+
+        /* Karten Sektion */
+        .cards-section {
+            margin-bottom: 30px; /* Abstand halten, falls andere Abschnitte folgen */
+        }
+
+        .card-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* Zusatz, um das div klickbar wie einen Link zu machen, ohne Standard-Dekoration */
+            text-decoration: none; 
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .card-icon-wrapper {
+            background-color: #2b2b2b; /* Hintergrundfarbe hinter dem VISA-Icon */
+            border-radius: 5px; /* Leicht abgerundet */
+            width: 40px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .visa-logo {
+            height: 100%; /* Passt sich der Höhe des Wrappers an */
+            width: auto;
+            object-fit: contain;
+        }
+
+
+        .card-number {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .card-limit {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-right: 10px;
+            white-space: nowrap; /* Verhindert Zeilenumbruch */
+        }
+
+        /* Untere Navigationsleiste */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-light-dark);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light-gray);
+            font-size: 0.75em;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: var(--green-accent); /* Farbe für aktives Icon */
+        }
+
+        .nav-icon {
+            font-size: 1.4em;
+            margin-bottom: 3px;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+        }
+
+        .nav-item.middle-button {
+            background-color: var(--green-accent);
+            border-radius: 50%;
+            width: 55px; /* Größer für den mittleren Knopf */
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative; /* Zum Hochsetzen */
+            top: -15px; /* Leicht nach oben verschoben */
+            box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.4);
+            color: var(--text-color);
+        }
+
+        .middle-icon {
+            font-size: 1.8em;
+        }
+
+        /* Responsive Anpassungen */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .profile-info {
+                padding: 6px 12px;
+            }
+
+            .profile-icon {
+                width: 22px;
+                height: 22px;
+                font-size: 0.7em;
+            }
+
+            .profile-name {
+                font-size: 0.9em;
+            }
+
+            .balance-title {
+                font-size: 0.8em;
+            }
+
+            .main-balance {
+                font-size: 2.5em;
+            }
+
+            .wallet-item, .card-item, .all-wallets-btn {
+                padding: 12px;
+            }
+
+            .wallet-icon {
+                width: 24px;
+                height: 24px;
+                margin-right: 10px;
+            }
+
+            .wallet-name, .card-number {
+                font-size: 1em;
+            }
+
+            .wallet-amount, .card-limit {
+                font-size: 0.85em;
+            }
+
+            .section-title {
+                font-size: 1em;
+                margin-bottom: 10px;
+            }
+
+            .warning-section {
+                padding: 12px;
+            }
+
+            .warning-content p {
+                font-size: 0.85em;
+            }
+
+            .warning-content strong {
+                font-size: 1em;
+            }
+
+            .warning-icon-container {
+                width: 35px;
+                height: 35px;
+            }
+
+            .warning-exclamation-icon {
+                font-size: 1.3em;
+            }
+
+            .card-icon-wrapper {
+                width: 35px;
+                height: 22px;
+                margin-right: 10px;
+            }
+
+            .nav-icon {
+                font-size: 1.2em;
+            }
+
+            .nav-item {
+                font-size: 0.7em;
+            }
+
+            .nav-item.middle-button {
+                width: 50px;
+                height: 50px;
+                top: -12px;
+            }
+
+            .middle-icon {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="profile-info">
+                <span class="profile-icon">I D</span>
+                <span class="profile-name">Isabelle Douchant</span>
+                <i class="fas fa-chevron-down dropdown-icon"></i>
+            </div>
+        </header>
+
+        <section class="balance-section">
+            <div class="balance-header">
+                <span class="balance-title">Guthaben aller Wallets in EUR</span>
+                <i class="fas fa-eye eye-icon" id="toggleBalanceVisibility"></i>
+            </div>
+            <div class="main-balance" id="mainBalance">
+                <span class="balance-value">497 000 €</span>
+                <span class="masked-text" style="display: none;"></span> </div>
+            <a href="wallet_main.html" class="wallet-item main-wallet">
+                <div class="wallet-left">
+                    <img src="main.jpg" alt="F-Symbol" class="wallet-icon f-icon-img">
+                    <span class="wallet-name">Haupt</span>
+                </div>
+                <div class="wallet-right">
+                    <span class="wallet-amount" data-original-amount="900 000 €">
+                        <span class="balance-value">263 000 €</span>
+                        <span class="masked-text" style="display: none;"></span>
+                    </span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+        </section>
+
+        <section class="international-wallets">
+            <h2 class="section-title">Internationale Wallets</h2>
+            <a href="wallet_eur.html" class="wallet-item">
+                <div class="wallet-left">
+                    <img src="https://flagcdn.com/w20/eu.png" alt="Europäische Flagge" class="wallet-icon flag-icon">
+                    <span class="wallet-name">EUR</span>
+                </div>
+                <div class="wallet-right">
+                    <span class="wallet-amount" data-original-amount="600 000 €">
+                        <span class="balance-value">121 000 €</span>
+                        <span class="masked-text" style="display: none;"></span>
+                    </span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+            <a href="wallet_chf.html" class="wallet-item">
+                <div class="wallet-left">
+                    <img src="https://flagcdn.com/w20/ch.png" alt="Schweizer Flagge" class="wallet-icon flag-icon">
+                    <span class="wallet-name">CHF</span>
+                </div>
+                <div class="wallet-right">
+                    <span class="wallet-amount" data-original-amount="150 000 F">
+                        <span class="balance-value">112 000 F</span>
+                        <span class="masked-text" style="display: none;"></span>
+                    </span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+            <a href="wallet_usd.html" class="wallet-item">
+                <div class="wallet-left">
+                    <img src="https://flagcdn.com/w20/us.png" alt="US-Flagge" class="wallet-icon flag-icon">
+                    <span class="wallet-name">USD</span>
+                </div>
+                <div class="wallet-right">
+                    <span class="wallet-amount" data-original-amount="150 000 $">
+                        <span class="balance-value">30 000 $</span>
+                        <span class="masked-text" style="display: none;"></span>
+                    </span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+            <button class="all-wallets-btn">
+                <i class="fas fa-credit-card btn-icon"></i>
+                <span>ALLE WALLETS &amp; BANKEN</span>
+            </button>
+        </section>
+
+        <section class="warning-section">
+            <div class="warning-content">
+                <p><strong>VORÜBERGEHENDE SPERRUNG IHRER ZAHLUNGSMITTEL</strong></p>
+                <p></p>
+            </div>
+            <div class="warning-icon-container">
+                 <i class="fas fa-exclamation-circle warning-exclamation-icon"></i>
+            </div>
+        </section>
+
+        <section class="cards-section">
+            <h2 class="section-title">Karten</h2>
+            <a href="card_details_3551.html" class="card-item">
+                <div class="card-left">
+                    <div class="card-icon-wrapper">
+                        <img src="carte3551.jpg" alt="Visa-Logo" class="visa-logo">
+                    </div>
+                    <span class="card-number">.. 3551</span>
+                </div>
+                <div class="card-right">
+                    <span class="card-limit">0 € / 100 000 €</span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+            <a href="card_details_5727.html" class="card-item">
+                <div class="card-left">
+                    <div class="card-icon-wrapper">
+                        <img src="carte5727.jpg" alt="Visa-Logo" class="visa-logo">
+                    </div>
+                    <span class="card-number">.. 5727</span>
+                </div>
+                <div class="card-right">
+                    <span class="card-limit">0 € / 100 000 €</span>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </a>
+        </section>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="tableaudebord.html" class="nav-item active">
+            <i class="fas fa-home nav-icon"></i>
+            <span class="nav-text">Startseite</span>
+        </a>
+        <a href="transactions.html" class="nav-item">
+            <i class="fas fa-exchange-alt nav-icon"></i>
+            <span class="nav-text">Transaktionen</span>
+        </a>
+        <a href="#" class="nav-item middle-button">
+            <i class="fas fa-bars middle-icon"></i>
+        </a>
+        <a href="virements.html" class="nav-item">
+            <i class="fas fa-paper-plane nav-icon"></i>
+            <span class="nav-text">Überweisung</span>
+        </a>
+        <a href="parametres.html" class="nav-item">
+            <i class="fas fa-ellipsis-h nav-icon"></i>
+            <span class="nav-text">Mehr</span>
+        </a>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleButton = document.getElementById('toggleBalanceVisibility');
+            const mainBalanceValue = document.querySelector('#mainBalance .balance-value');
+            const mainBalanceMasked = document.querySelector('#mainBalance .masked-text');
+            const walletAmounts = document.querySelectorAll('.wallet-amount');
+            const cardNumbers = document.querySelectorAll('.card-number'); // Selektor für Kartennummern
+
+            // Anfangszustand der Sichtbarkeit (true = sichtbar, false = maskiert)
+            // Starte im SICHTBAREN Zustand
+            let isVisible = true; 
+
+            // Funktion zum Umschalten der Sichtbarkeit
+            function toggleVisibility() {
+                isVisible = !isVisible; // Zustand umkehren
+
+                // Aktualisierung des Augen-Icons
+                if (isVisible) {
+                    toggleButton.classList.remove('fa-eye-slash');
+                    toggleButton.classList.add('fa-eye');
+                } else {
+                    toggleButton.classList.remove('fa-eye');
+                    toggleButton.classList.add('fa-eye-slash');
+                }
+
+                // Sichtbarkeit des Hauptsaldo umschalten
+                if (isVisible) {
+                    mainBalanceValue.style.display = 'inline';
+                    mainBalanceMasked.style.display = 'none';
+                } else {
+                    mainBalanceValue.style.display = 'none';
+                    // Der Inhalt von masked-text ist bereits im HTML definiert, wenn feste Punkte gewünscht sind,
+                    // andernfalls kann man ihn hier erzeugen. Um dem Original treu zu bleiben, wird er nicht verändert.
+                    mainBalanceMasked.textContent = '••••••••• €'; // Beispiel: immer 9 Punkte für Hauptsaldo
+                    mainBalanceMasked.style.display = 'inline';
+                }
+
+                // Sichtbarkeit für alle Wallet-Beträge umschalten
+                walletAmounts.forEach(function(walletAmountElement) {
+                    const valueSpan = walletAmountElement.querySelector('.balance-value');
+                    const maskedSpan = walletAmountElement.querySelector('.masked-text');
+
+                    if (isVisible) {
+                        valueSpan.style.display = 'inline';
+                        maskedSpan.style.display = 'none';
+                    } else {
+                        valueSpan.style.display = 'none';
+                        const originalAmount = walletAmountElement.getAttribute('data-original-amount');
+                        const currencySymbol = originalAmount.replace(/[\d\s,.]/g, ''); // Extrahiert das Währungssymbol
+                        maskedSpan.textContent = '•••••• ' + currencySymbol; // "•••••• F", "•••••• $"
+                        maskedSpan.style.display = 'inline';
+                    }
+                });
+
+                // Sichtbarkeit für Kartennummern umschalten
+                cardNumbers.forEach(function(cardNumberElement) {
+                    const originalNumber = cardNumberElement.getAttribute('data-original-number') || cardNumberElement.textContent; // Original speichern
+                    if (!cardNumberElement.hasAttribute('data-original-number')) {
+                        cardNumberElement.setAttribute('data-original-number', originalNumber);
+                    }
+                    
+                    if (isVisible) {
+                        cardNumberElement.textContent = originalNumber;
+                    } else {
+                        cardNumberElement.textContent = '••••••'; // Kartennummer maskieren
+                    }
+                });
+            }
+
+            // Eventlistener für das Auge-Icon
+            toggleButton.addEventListener('click', toggleVisibility);
+
+            // NICHT toggleVisibility() beim Start aufrufen, der Initialzustand ist sichtbar.
+            // Sicherstellen, dass das Auge-Icon beim Start "fa-eye" ist
+            toggleButton.classList.remove('fa-eye-slash');
+            toggleButton.classList.add('fa-eye');
+
+            // Sicherstellen, dass Kartennummern beim Start sichtbar sind und deren Originalwert speichern
+            cardNumbers.forEach(function(cardNumberElement) {
+                cardNumberElement.setAttribute('data-original-number', cardNumberElement.textContent);
+            });
+        });
+    </script>
+
+</body>
+</html>

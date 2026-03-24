@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persönlicher Code - Meine Bank</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #000; /* Schwarzer Hintergrund */
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: space-between; /* Platz verteilen */
+            padding-top: 30px; /* Platz oben für das Identifierfeld */
+            box-sizing: border-box; /* Padding in der Höhe mit einbeziehen */
+        }
+
+        .top-identifier-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .identifier-display {
+            background-color: #2a2a2a; /* Hintergrund des Identifierfelds */
+            border-radius: 20px;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .identifier-display span {
+            margin-right: 10px;
+        }
+
+        .identifier-clear-button {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .header-section {
+            padding: 0 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-section h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header-section p {
+            font-size: 1em;
+            color: #bbb;
+        }
+
+        .code-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* Abstand zwischen den Feldern */
+            margin-bottom: 50px; /* Abstand vor der Tastatur */
+            padding: 0 20px;
+        }
+
+        .code-box {
+            width: 50px; /* Breite jedes Felds */
+            height: 60px; /* Höhe jedes Felds */
+            background-color: #2a2a2a; /* Hintergrund der Felder */
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff; /* Farbe der temporär angezeigten Ziffern */
+            border: 2px solid transparent; /* Standard: transparente Umrandung */
+            box-sizing: border-box;
+            position: relative; /* Für das Maskierungspseudoelement */
+            overflow: hidden; /* Inhalt, der überläuft, verstecken */
+        }
+
+        /* Punkt-Effekt für ausgefüllte und maskierte Felder */
+        .code-box.filled::before {
+            content: ''; /* Leerer Inhalt für das Pseudoelement */
+            display: block;
+            width: 15px; /* Punktgröße */
+            height: 15px;
+            background-color: #4CAF50; /* Punktfarbe (grün) */
+            border-radius: 50%; /* Kreisförmig */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .code-box.active {
+            border: 2px solid #4CAF50; /* Grüne Umrandung für aktives Feld */
+        }
+
+        .keypad-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 Spalten */
+            gap: 25px 0; /* Vertikaler Abstand, kein horizontaler Abstand zwischen Tasten */
+            padding: 20px;
+            text-align: center;
+            padding-bottom: 50px; /* Abstand unter der Tastatur */
+        }
+
+        .keypad-button {
+            background: none; /* Kein Hintergrund für Tasten */
+            border: none;
+            color: #fff;
+            font-size: 2.2em; /* Große Ziffern */
+            font-weight: bold;
+            cursor: pointer;
+            padding: 15px; /* Abstand um die Ziffern */
+            transition: color 0.2s ease;
+        }
+
+        .keypad-button.backspace {
+            font-size: 1.8em; /* Etwas kleinere Größe für das Icon */
+            color: rgba(255, 255, 255, 0.7); /* Abgeblendete Farbe für Rücktaste */
+        }
+
+        .keypad-button:hover {
+            color: #4CAF50; /* Farbwechsel beim Überfahren mit der Maus */
+        }
+
+        .keypad-button.backspace:hover {
+            color: #4CAF50;
+        }
+
+        .forgot-code-link {
+            display: block;
+            text-align: center;
+            color: #4CAF50; /* Grün für den "Vergessen"-Link */
+            text-decoration: none;
+            font-size: 1em;
+            margin-top: 20px; /* Abstand oberhalb des Links */
+            padding-bottom: 20px; /* Abstand unterhalb des Links */
+        }
+
+        .forgot-code-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Media Queries zur Anpassung auf kleinen Bildschirmen */
+        @media (max-width: 600px) {
+            body {
+                padding-top: 20px;
+            }
+            .top-identifier-section {
+                margin-bottom: 30px;
+            }
+            .identifier-display {
+                font-size: 1em;
+                padding: 6px 12px;
+            }
+            .identifier-clear-button {
+                font-size: 1em;
+            }
+            .header-section {
+                padding: 0 15px;
+                margin-bottom: 25px;
+            }
+            .header-section h1 {
+                font-size: 1.8em;
+            }
+            .header-section p {
+                font-size: 0.9em;
+            }
+            .code-input-container {
+                gap: 8px;
+                margin-bottom: 40px;
+            }
+            .code-box {
+                width: 45px;
+                height: 55px;
+                font-size: 1.8em;
+            }
+            .keypad-section {
+                gap: 20px 0;
+                padding: 15px;
+                padding-bottom: 40px;
+            }
+            .keypad-button {
+                font-size: 2em;
+                padding: 10px;
+            }
+            .keypad-button.backspace {
+                font-size: 1.6em;
+            }
+            .forgot-code-link {
+                font-size: 0.9em;
+                margin-top: 15px;
+                padding-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-identifier-section">
+        <div class="identifier-display">
+            <span id="displayedIdentifier">Identifikator nicht gefunden</span>
+            <button class="identifier-clear-button" onclick="alert('Funktion nicht implementiert: Identifikator löschen')">✖</button>
+        </div>
+    </div>
+
+    <div class="header-section">
+        <h1>Persönlicher Code</h1>
+        <p>Geben Sie Ihren 6-stelligen Code ein</p>
+    </div>
+
+    <div class="code-input-container">
+        <div class="code-box active" id="codeBox1"></div>
+        <div class="code-box" id="codeBox2"></div>
+        <div class="code-box" id="codeBox3"></div>
+        <div class="code-box" id="codeBox4"></div>
+        <div class="code-box" id="codeBox5"></div>
+        <div class="code-box" id="codeBox6"></div>
+    </div>
+
+    <div class="keypad-section">
+        <div class="keypad-button" data-value="2">2</div>
+        <div class="keypad-button" data-value="4">4</div>
+        <div class="keypad-button" data-value="9">9</div>
+        <div class="keypad-button" data-value="8">8</div>
+        <div class="keypad-button" data-value="0">0</div>
+        <div class="keypad-button" data-value="3">3</div>
+        <div class="keypad-button" data-value="7">7</div>
+        <div class="keypad-button" data-value="5">5</div>
+        <div class="keypad-button" data-value="1">1</div>
+        <div class="keypad-button empty"></div>
+        <div class="keypad-button empty"></div>
+        <div class="keypad-button backspace" onclick="removeCodeDigit()">&#x232B;</div>
+    </div>
+
+    <a href="#" class="forgot-code-link">Ich habe meinen persönlichen Code vergessen</a>
+
+    <script>
+        const codeBoxes = document.querySelectorAll('.code-box');
+        let currentCode = [];
+        // timeoutId wird nicht mehr benötigt, da die temporäre Anzeige der Ziffern vom CSS gesteuert wird
+        // let timeoutId; 
+
+        // Korrekte Identifikator- und Passwortwerte hier definiert
+        const IDENTIFIANT_CORRECT = "73081549267";
+        const MOT_DE_PASSE_CORRECT = "472905"; // Ihr 6-stelliges Passwort
+
+        const displayedIdentifierSpan = document.getElementById('displayedIdentifier');
+        let storedIdentifier = localStorage.getItem('utilisateurIdentifiant'); // Identifier aus lokalem Speicher abrufen
+
+        // Initiales Logging des gespeicherten Identifikators zur Fehlerbehebung
+        console.log("Gespeicherter Identifikator beim Laden von login-code.html:", storedIdentifier);
+
+        // Prüfen, ob ein gespeicherter Identifikator vorhanden und gültig ist (11 Stellen). Wenn nicht, Weiterleitung.
+        if (storedIdentifier && storedIdentifier.length === 11) {
+            displayedIdentifierSpan.textContent = storedIdentifier; // Gespeicherten Identifikator anzeigen
+        } else {
+            console.warn("Identifikator nicht gefunden oder ungültig im lokalen Speicher. Weiterleitung zur Login-Seite.");
+            // Wenn der Identifikator nicht korrekt ist, entfernen, um ihn nicht im Speicher zu behalten
+            localStorage.removeItem('utilisateurIdentifiant'); 
+            window.location.href = 'login-identifiant.html'; // Benutzer weiterleiten
+        }
+
+        function updateCodeDisplay(digit = null) {
+            // Logging für jeden Funktionsaufruf (zum Debuggen auskommentieren)
+            // console.log('updateCodeDisplay aufgerufen. Aktueller Code:', currentCode.join(''), 'Länge:', currentCode.length);
+
+            // Alle Codefelder zurücksetzen
+            codeBoxes.forEach(box => {
+                box.textContent = '';
+                box.classList.remove('active', 'filled');
+            });
+
+            // Gefüllte Felder mit Punkten darstellen
+            currentCode.forEach((digitValue, index) => {
+                if (index < codeBoxes.length) {
+                    codeBoxes[index].classList.add('filled');
+                }
+            });
+
+            // Nächstes leeres Feld aktiv setzen
+            if (currentCode.length < codeBoxes.length) {
+                codeBoxes[currentCode.length].classList.add('active');
+            }
+
+            // Wenn der komplette Code eingegeben wurde, Login überprüfen
+            if (currentCode.length === codeBoxes.length) {
+                // Debug-Logging (auskommentiert)
+                // console.log('Kompletter Code eingegeben. Überprüfung läuft...'); 
+                const identifiantSaisi = storedIdentifier; // Verwendet den gespeicherten Identifier
+                const motDePasseSaisi = currentCode.join(''); // Array der Ziffern als String
+
+                if (identifiantSaisi === IDENTIFIANT_CORRECT && motDePasseSaisi === MOT_DE_PASSE_CORRECT) {
+                    // Debug-Logging (auskommentiert)
+                    // console.log('Login erfolgreich. Weiterleitung...');
+                    
+                    // Identifier aus localStorage nach erfolgreichem Login entfernen
+                    // Erzwingt bei späterem Besuch die erneute Eingabe des Identifikators.
+                    localStorage.removeItem('utilisateurIdentifiant'); 
+                    
+                    // SOFORTIGE WEITERLEITUNG OHNE ALERT
+                    window.location.href = 'tableaudebord.html'; 
+                } else {
+                    alert('Zugang verweigert. Sie werden zur Login-Seite weitergeleitet.'); // Fehlermeldung
+                    // Debug-Logging (auskommentiert)
+                    // console.log('Falscher Identifikator oder Passwort. Sofortige Weiterleitung zu login-identifiant.html'); 
+                    
+                    // Benutzer nach kurzer Verzögerung zur Identifikator-Eingabeseite weiterleiten
+                    setTimeout(() => {
+                        localStorage.removeItem('utilisateurIdentifiant'); // Löscht den Identifier auch bei Fehler
+                        window.location.href = 'loginidentifiant.html';
+                    }, 1500); // Weiterleitung nach 1,5 Sekunden
+                }
+            }
+        }
+
+        // Event-Listener für die Zahlentasten hinzufügen
+        document.querySelectorAll('.keypad-button[data-value]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (currentCode.length < codeBoxes.length) { // Auf 6 Ziffern beschränken
+                    const value = button.getAttribute('data-value');
+                    currentCode.push(value);
+                    updateCodeDisplay(value); // Anzeige mit neuer Ziffer aktualisieren
+                }
+            });
+        });
+
+        // Funktion zum Löschen der zuletzt eingegebenen Ziffer
+        function removeCodeDigit() {
+            if (currentCode.length > 0) {
+                currentCode.pop(); // Entfernt die letzte Ziffer
+                updateCodeDisplay(); // Anzeige aktualisieren
+            }
+        }
+
+        // Codeanzeige beim Laden der Seite initialisieren
+        updateCodeDisplay();
+    </script>
+
+</body>
+</html>

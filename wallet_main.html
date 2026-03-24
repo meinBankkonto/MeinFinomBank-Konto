@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main - A Minha Carteira</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-accent: #ff4d4d; /* Farbe für das 'F' Logo */
+            --icon-bg-dark: #2b2b2b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Kopfzeile */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .header-icon {
+            font-size: 1.5em;
+            color: var(--text-light-gray);
+            cursor: pointer;
+        }
+
+        .header-cancel {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            text-decoration: none;
+        }
+
+        /* Informationen über das Hauptwallet */
+        .main-wallet-info {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .wallet-logo-f {
+            background-color: var(--red-accent); /* Farbe des F-Logos */
+            color: var(--text-color);
+            border-radius: 5px; /* Leicht abgerundet */
+            width: 35px;
+            height: 35px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .wallet-name {
+            font-size: 1.1em;
+            color: var(--text-light-gray);
+            margin-bottom: 5px;
+        }
+
+        .wallet-balance {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .wallet-iban {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .copy-icon {
+            margin-left: 8px;
+            color: var(--green-accent);
+            cursor: pointer;
+        }
+
+        .wallet-actions {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 0.85em;
+            text-align: center;
+            width: 30%; /* Um in 3 Spalten zu verteilen */
+        }
+
+        .action-icon-wrapper {
+            background-color: var(--icon-bg-dark);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 1.3em;
+        }
+
+        .action-item .fa-arrow-right-arrow-left { /* Icon für neue Überweisung */
+            transform: rotate(180deg); /* Überweisungs-Icon drehen */
+        }
+        .action-item .fa-plus {
+            color: var(--green-accent); /* Grün für Plus-Icon */
+        }
+        .action-item .fa-info {
+            color: var(--green-accent); /* Grün für Info-Icon */
+        }
+
+        /* Kartenabschnitt */
+        .section-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--text-light-gray);
+            margin-bottom: 15px;
+            margin-top: 20px; /* Verminderter oberer Abstand für folgende Abschnitte */
+        }
+
+        /* Spezifische Anpassung für Kartenabschnitt */
+        .cards-section {
+            margin-bottom: 10px; /* Abstand zwischen Kartenabschnitt und folgendem Abschnitt reduziert */
+        }
+
+        .card-item, .list-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none; /* Für Links */
+            color: var(--text-color);
+        }
+        .card-item:last-of-type, .list-item:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .card-left, .list-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .card-icon-wrapper {
+            background-color: var(--icon-bg-dark);
+            border-radius: 5px;
+            width: 40px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            padding: 5px;
+        }
+
+        .visa-logo {
+            height: 100%;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .card-number {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .card-holder-name {
+            font-size: 0.8em;
+            color: var(--text-light-gray);
+            margin-top: 2px;
+        }
+
+        .arrow-icon {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+        }
+
+        /* Allgemeine Listenelemente */
+        .list-item .list-icon {
+            font-size: 1.3em;
+            margin-right: 15px;
+            width: 28px; /* Feste Breite für Ausrichtung sicherstellen */
+            text-align: center;
+        }
+        .list-item .list-text {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Responsive Anpassungen */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            .wallet-balance {
+                font-size: 2.5em;
+            }
+            .wallet-actions {
+                justify-content: space-evenly;
+            }
+            .action-item {
+                font-size: 0.8em;
+                width: auto;
+            }
+            .action-icon-wrapper {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+            .card-item, .list-item {
+                padding: 12px;
+            }
+            .card-icon-wrapper {
+                width: 35px;
+                height: 22px;
+                margin-right: 10px;
+            }
+            .card-number, .list-text {
+                font-size: 1em;
+            }
+            .card-holder-name {
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <a href="tableaudebord.html" class="header-icon"><i class="fas fa-chevron-left"></i></a>
+            <a href="tableaudebord.html" class="header-cancel">Abbrechen</a>
+        </header>
+
+        <div class="main-wallet-info">
+            <div class="wallet-logo-f">F</div>
+            <div class="wallet-name">Main</div>
+            <div class="wallet-balance">900 000 €</div>
+            <div class="wallet-iban">
+                <span>FR76 .... .... .... .... .... 938</span>
+                <i class="fas fa-copy copy-icon" title="IBAN kopieren"></i>
+            </div>
+            <div class="wallet-actions">
+                <a href="virements.html" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-arrow-right-arrow-left"></i>
+                    </div>
+                    <span>Neue Überweisung</span>
+                </a>
+                <a href="#" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <span>Wallet aufladen</span>
+                </a>
+                <a href="#" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-info"></i>
+                    </div>
+                    <span>RIB herunterladen</span>
+                </a>
+            </div>
+        </div>
+
+        <section class="cards-section">
+            <h2 class="section-title">Karten</h2>
+            <a href="#" class="card-item">
+                <div class="card-left">
+                    <div class="card-icon-wrapper">
+                        <img src="carte3551.jpg" alt="Visa-Logo" class="visa-logo">
+                    </div>
+                    <div>
+                        <span class="card-number">.. 3551</span>
+                        <div class="card-holder-name">ISABELLE DOUCHANT</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+            <a href="#" class="card-item">
+                <div class="card-left">
+                    <div class="card-icon-wrapper">
+                        <img src="carte5727.jpg" alt="Visa-Logo" class="visa-logo">
+                    </div>
+                    <div>
+                        <span class="card-number">.. 5727</span>
+                        <div class="card-holder-name">ISABELLE DOUCHANT</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+        </section>
+
+        <section class="general-options-section">
+            <a href="#" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-download list-icon"></i>
+                    <span class="list-text">Einen Auszug erhalten</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+            <a href="transactions.html" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-exchange-alt list-icon"></i>
+                    <span class="list-text">Transaktionen</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+            <a href="parametres.html" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-cog list-icon"></i>
+                    <span class="list-text">Einstellungen</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+        </section>
+    </div>
+
+    <script>
+        // Beim Laden des Dokuments
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyIcon = document.querySelector('.copy-icon');
+            if (copyIcon) {
+                copyIcon.addEventListener('click', function() {
+                    const ibanText = this.previousElementSibling.textContent.trim();
+                    navigator.clipboard.writeText(ibanText).then(() => {
+                        alert('IBAN wurde kopiert!');
+                    }).catch(err => {
+                        console.error('Kopierfehler: ', err);
+                        alert('Das Kopieren der IBAN ist fehlgeschlagen.');
+                    });
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

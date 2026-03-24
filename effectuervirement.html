@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eine Überweisung tätigen</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-negative: #FF4D4D;
+            --button-bg: #2b2b2b;
+            --button-active-bg: #3d3d3d;
+            --placeholder-color: #555;
+            --grey-icon-bg: #2d2d2d; /* Hintergrund der Symbole auf den Karten */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .transfer-container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px; /* Simuliert die Breite eines Mobilbildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Kopfzeile */
+        .transfer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-top: 10px;
+        }
+
+        /* Das X ist jetzt ein klickbares Element mit einer ID */
+        .transfer-header .close-icon {
+            font-size: 1.8em;
+            color: var(--text-light-gray);
+            cursor: pointer; /* Zeigt an, dass das Element klickbar ist */
+            /* Padding hinzufügen, wenn Sie einen größeren Klickbereich wünschen, ohne die Größe des Symbols zu ändern */
+            padding: 10px; /* Beispiel */
+            margin-left: -10px; /* Anpassung für das Padding */
+        }
+
+        .transfer-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center; /* Zentriert den Titel */
+            transform: translateX(-15px); /* Anpassung für die Verschiebung durch das X-Symbol */
+        }
+        
+        /* Beschreibung */
+        .transfer-description {
+            font-size: 0.95em;
+            color: var(--text-light-gray);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Optionskarten */
+        .option-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px; /* Abstand zwischen Text und Bild */
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Leichter Schatten */
+            transition: transform 0.2s ease-in-out;
+            text-decoration: none; /* Wichtig für Links */
+            color: inherit; /* Erbt die Textfarbe */
+        }
+
+        .option-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .option-card-text {
+            flex-grow: 1;
+        }
+
+        .option-card h2 {
+            font-size: 1.2em;
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+
+        .option-card p {
+            font-size: 0.85em;
+            color: var(--text-light-gray);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .option-card .small-text {
+            font-size: 0.75em;
+            color: var(--green-accent); /* Grüner Farbton für den Text "Nur für SEPA-Überweisungen" */
+            margin-top: 5px;
+        }
+
+        .option-card-image {
+            width: 80px; /* Bildgröße */
+            height: 80px; /* Bildgröße */
+            background-color: var(--grey-icon-bg); /* Hintergrundfarbe zur Simulation des Bildes */
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Platzhalter für das Bild - in der Produktion wäre es ein <img>-Tag */
+            font-size: 2.5em; /* Größe des Platzhalter-Symbols */
+            color: var(--text-light-gray);
+        }
+
+        /* Speziell für das zweite Bild */
+        .option-card-image.card-image {
+            /* Für bessere Vorschau, bei realen Bildern verwenden Sie dies: */
+            /* background-image: url('url_da_sua_imagem_cartao.png'); */
+            /* background-size: contain; */
+            /* background-repeat: no-repeat; */
+            /* background-position: center; */
+        }
+        .option-card-image.invoice-image {
+             /* background-image: url('url_da_sua_imagem_fatura.png'); */
+             /* background-size: contain; */
+             /* background-repeat: no-repeat; */
+             /* background-position: center; */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="transfer-container">
+        <header class="transfer-header">
+            <i class="fas fa-times close-icon" id="closeTransferButton"></i>
+            <h1>Eine Überweisung tätigen</h1>
+            <div style="width: 1.8em;"></div>
+        </header>
+
+        <p class="transfer-description">
+            Wählen Sie Ihre bevorzugte Überweisungsoption aus.
+        </p>
+
+        <div class="option-card">
+            <div class="option-card-text">
+                <h2>Rechnung hinzufügen</h2>
+                <p>Sparen Sie Zeit: Die Angaben werden automatisch ausgefüllt.</p>
+                <p class="small-text">Nur für SEPA-Überweisungen</p>
+            </div>
+            <div class="option-card-image invoice-image">
+                <i class="fas fa-file-invoice"></i> </div>
+        </div>
+
+        <a href="choixtypevirement.html" class="option-card">
+            <div class="option-card-text">
+                <h2>Überweisungsdetails hinzufügen</h2>
+                <p>Führen Sie eine Überweisung in Euro oder einer anderen Fremdwährung durch.</p>
+            </div>
+            <div class="option-card-image card-image">
+                <i class="fas fa-credit-card"></i> </div>
+        </a>
+    </div>
+
+    <script>
+        // JavaScript für die Weiterleitung des X
+        document.addEventListener('DOMContentLoaded', function() {
+            const closeButton = document.getElementById('closeTransferButton'); // Verwendet die hinzugefügte ID
+            if (closeButton) {
+                closeButton.addEventListener('click', function() {
+                    window.location.href = 'tableaudebord.html'; // Leitet den Benutzer zu tableaudebord.html weiter
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

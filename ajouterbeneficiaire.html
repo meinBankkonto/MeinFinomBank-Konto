@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empfängerdaten</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-negative: #FF4D4D;
+            --button-bg: #2b2b2b;
+            --input-bg: #2b2b2b; /* Hintergrund der Eingabefelder */
+            --input-border: #444; /* Untere Grenze der Eingabefelder */
+            --input-text-color: #ffffff;
+            --input-placeholder-color: #888;
+            --button-primary-bg: #4CAF50; /* Farbe des "Weiter"-Buttons */
+            --button-primary-text: #ffffff;
+            --button-primary-active-bg: #45a049;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .beneficiary-info-container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px; /* Simuliert die Breite eines Smartphone-Bildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Kopfzeile */
+        .beneficiary-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-top: 10px;
+        }
+
+        .beneficiary-info-header .back-arrow {
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .beneficiary-info-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .beneficiary-info-header .cancel-button {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Eingabefelder */
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 0 10px 0; /* Mehr Padding oben für das schwebende Label */
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid var(--input-border);
+            color: var(--input-text-color);
+            font-size: 1.1em;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 15px; /* Ausgerichtet mit dem oberen Padding des Eingabefeldes */
+            left: 0;
+            color: var(--input-placeholder-color);
+            font-size: 1.1em;
+            transition: all 0.2s ease;
+            pointer-events: none; /* Erlaubt das Klicken auf das Eingabefeld durch das Label */
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: 0; /* Label nach oben */
+            font-size: 0.8em; /* Textgröße verkleinern */
+            color: var(--text-light-gray); /* Farbe ändern */
+        }
+
+        /* Weiter-Button */
+        .next-button-wrapper {
+            margin-top: auto; /* Schiebt den Button nach unten */
+            padding-top: 20px;
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--button-primary-bg);
+            color: var(--button-primary-text);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .next-button:disabled {
+            background-color: var(--button-bg);
+            color: var(--input-placeholder-color);
+            cursor: not-allowed;
+        }
+
+        .next-button:not(:disabled):hover {
+            background-color: var(--button-primary-active-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="beneficiary-info-container">
+        <header class="beneficiary-info-header">
+            <a href="choixbeneficiaire.html" class="back-arrow"><i class="fas fa-chevron-left"></i></a>
+            <h1>Empfängerdaten</h1>
+            <a href="effectuervirement.html" class="cancel-button">Abbrechen</a>
+        </header>
+
+        <div class="input-group">
+            <input type="text" id="beneficiaryName" placeholder=" " required>
+            <label for="beneficiaryName">Name des Empfängers</label>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="iban" placeholder=" " required>
+            <label for="iban">IBAN</label>
+        </div>
+
+        <div class="next-button-wrapper">
+            <button class="next-button" id="nextButton" disabled>Weiter</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const beneficiaryNameInput = document.getElementById('beneficiaryName');
+            const ibanInput = document.getElementById('iban');
+            const nextButton = document.getElementById('nextButton');
+
+            // Funktion zur Überprüfung, ob die Felder ausgefüllt sind
+            function checkInputs() {
+                if (beneficiaryNameInput.value.trim() !== '' && ibanInput.value.trim() !== '') {
+                    nextButton.disabled = false; // Button aktivieren
+                } else {
+                    nextButton.disabled = true;  // Button deaktivieren
+                }
+            }
+
+            // Event-Listener für jedes Eingabefeld
+            beneficiaryNameInput.addEventListener('input', checkInputs);
+            ibanInput.addEventListener('input', checkInputs);
+
+            // Handhabung des Klicks auf den Weiter-Button
+            nextButton.addEventListener('click', function() {
+                if (!this.disabled) {
+                    // *** WICHTIGE ERGÄNZUNG: Speichert die Empfängerdaten im localStorage ***
+                    const beneficiaryData = {
+                        name: beneficiaryNameInput.value.trim(),
+                        iban: ibanInput.value.trim()
+                    };
+                    localStorage.setItem('currentBeneficiaryData', JSON.stringify(beneficiaryData));
+
+                    // Weiterleitung zu detailsvirement.html
+                    window.location.href = 'detailsvirement.html'; 
+                }
+            });
+
+            // Handhabung des Klicks auf den Zurück-Pfeil
+            const backArrow = document.querySelector('.back-arrow');
+            if (backArrow) {
+                backArrow.addEventListener('click', function(event) {
+                    event.preventDefault(); // Verhindert sofortige Weiterleitung
+                    // Optional: Löschen der temporären Daten, wenn der Nutzer zurückgeht
+                    localStorage.removeItem('currentBeneficiaryData'); 
+                    history.back(); // Geht zur vorherigen Seite zurück (choixbeneficiaire.html)
+                });
+            }
+
+            // Handhabung des Klicks auf den Abbrechen-Button
+            const cancelButton = document.querySelector('.cancel-button');
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function(event) {
+                    event.preventDefault(); // Verhindert sofortige Weiterleitung
+                    // Löschen der temporären Empfängerdaten
+                    localStorage.removeItem('currentBeneficiaryData');
+                    window.location.href = 'effectuervirement.html'; // Weiterleitung zur Startseite der Überweisungen
+                });
+            }
+
+            // Initialisiert den Button-Status beim Laden der Seite
+            checkInputs();
+        });
+    </script>
+
+</body>
+</html>

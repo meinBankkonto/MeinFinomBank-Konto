@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartendetails - 3551</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --purple-card-bg: #6a4bff; /* Hintergrundfarbe der virtuellen Karte */
+            --green-accent: #4CAF50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Kopfzeile */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .header-close-icon, .header-back-icon {
+            font-size: 1.5em;
+            color: var(--text-light-gray);
+            cursor: pointer;
+        }
+
+        /* Bereich der virtuellen Karte */
+        .virtual-card-section {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .virtual-card {
+            background-color: var(--purple-card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            width: 90%; /* Kartengröße anpassen */
+            max-width: 300px; /* Maximale Kartengröße */
+            aspect-ratio: 16 / 10; /* Standardkartenverhältnis */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            color: white;
+            position: relative;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        .card-finom {
+            font-weight: bold;
+        }
+
+        .card-number-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .card-holder-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 20px; /* Abstand vor den Kartendetails */
+        }
+
+        .card-details-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.9em;
+        }
+        .card-detail-label {
+            opacity: 0.7;
+            font-size: 0.8em;
+        }
+        .card-detail-value {
+            font-weight: bold;
+        }
+        .card-visa-logo {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 50px; /* Visa-Logo-Größe */
+        }
+
+        .add-to-apple-pay {
+            background-color: var(--card-bg); /* Hintergrundfarbe der Schaltfläche "Zu Apple Pay hinzufügen" */
+            border-radius: 20px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+            color: var(--text-color);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+        .add-to-apple-pay i {
+            margin-right: 8px;
+            color: #d8d8d8; /* Farbe des Apple Pay-Icons */
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: center; /* "Details" und "Sperren" Aktionen zentrieren */
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 15px;
+            cursor: pointer;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85em;
+        }
+
+        .action-icon-wrapper {
+            background-color: var(--bg-dark); /* Schwarzer Hintergrund für Aktions-Icons */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .action-icon-wrapper i {
+            font-size: 1.2em;
+            color: var(--text-light-gray);
+        }
+
+        /* Karteninformationsbereiche */
+        .section-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--text-light-gray);
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+        .info-item:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .info-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .info-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2em;
+            background-color: #333; /* Hintergrundfarbe für Info-Icons */
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .info-icon.sb-initials {
+            background-color: #ffc107; /* Gelb für CP */
+            color: var(--bg-dark);
+            font-weight: bold;
+        }
+        .info-icon.link-icon {
+            background-color: #03a9f4; /* Blau für Link */
+        }
+
+
+        .info-text-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .info-title {
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .info-subtitle {
+            font-size: 0.85em;
+            color: var(--text-light-gray);
+            margin-top: 3px;
+        }
+
+        .info-right {
+            font-weight: bold;
+            font-size: 1em;
+            color: var(--text-light-gray);
+        }
+        .arrow-icon {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+        }
+
+        .transaction-btn {
+            display: block;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            text-align: left;
+            font-weight: bold;
+            color: var(--text-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        .transaction-btn i {
+            margin-right: 15px;
+            font-size: 1.2em;
+            color: var(--text-light-gray);
+        }
+
+        /* Bereich Limits */
+        .limit-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-color);
+        }
+        .limit-item:last-of-type {
+            margin-bottom: 0;
+        }
+        .limit-value {
+            font-weight: bold;
+        }
+        .limit-edit-icon {
+            color: var(--text-light-gray);
+            font-size: 1em;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <i class="fas fa-arrow-left header-back-icon" onclick="history.back()"></i>
+            <i class="fas fa-times header-close-icon" onclick="window.location.href='tableaudebord.html'"></i>
+        </header>
+
+        <section class="virtual-card-section">
+            <div class="virtual-card">
+                <div class="card-header">
+                    <span>Virtuelle Karte</span>
+                    <span class="card-finom">FINOM</span>
+                </div>
+                <div class="card-holder-name">ISABELLE DOUCHANT</div>
+                <div class="card-number-display">4983 98.. .... 3551</div>
+                <div class="card-details-row">
+                    <div>
+                        <div class="card-detail-label">Gültig bis</div>
+                        <div class="card-detail-value">04/29</div>
+                    </div>
+                    <div>
+                        <div class="card-detail-label">CVV</div>
+                        <div class="card-detail-value">...</div>
+                    </div>
+                </div>
+                <img src="carte3551.jpg" alt="Visa-Logo" class="card-visa-logo">
+            </div>
+
+            <div class="add-to-apple-pay">
+                <i class="fab fa-apple"></i> Zu Apple Pay hinzufügen
+            </div>
+
+            <div class="card-actions">
+                <div class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <span>Details</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span>Sperren</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card-info-section">
+            <div class="info-item">
+                <div class="info-left">
+                    <div class="info-icon sb-initials">CP</div>
+                    <div class="info-text-group">
+                        <span class="info-title">Karteninhaber</span>
+                        <span class="info-subtitle">CAROLINE PILLON</span>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </div>
+            <div class="info-item">
+                <div class="info-left">
+                    <div class="info-icon link-icon"><i class="fas fa-link"></i></div>
+                    <div class="info-text-group">
+                        <span class="info-title">Verbunden mit Main</span>
+                    </div>
+                </div>
+                <div class="info-right">
+                    <span>0 €</span>
+                    <i class="fas fa-chevron-right arrow-icon" style="margin-left: 10px;"></i>
+                </div>
+            </div>
+        </section>
+
+        <section class="transactions-section">
+            <a href="transactions.html" class="transaction-btn">
+                <i class="fas fa-exchange-alt"></i>
+                Transaktionen
+            </a>
+        </section>
+
+        <section class="limits-section">
+            <h2 class="section-title">Limits</h2>
+            <div class="limit-item">
+                <div class="limit-left">
+                    <span class="limit-title">Zahlungslimit</span>
+                </div>
+                <div class="limit-right">
+                    <span class="limit-value">0 € / 100 000 €</span>
+                    <i class="fas fa-pencil-alt limit-edit-icon" style="margin-left: 15px;"></i>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

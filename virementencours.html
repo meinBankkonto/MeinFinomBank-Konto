@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Übertragung läuft...</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Vertikal zentrieren */
+            align-items: center;     /* Horizontal zentrieren */
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .processing-container {
+            padding: 20px;
+            max-width: 350px; /* Breite für den Textinhalt */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .processing-icon {
+            margin-bottom: 40px; /* Mehr Abstand unter dem Icon */
+        }
+
+        .processing-icon img {
+            max-width: 150px; /* Bildgröße bei Bedarf anpassen */
+            height: auto;
+            /* Einfache Animation zur Simulation der "Arbeit" */
+            animation: bounce 2s infinite ease-in-out; 
+            /* Sicherstellen, dass das Bild nicht aus seinem Container herausragt */
+            object-fit: contain; 
+        }
+
+        /* Keyframes für die Sprunganimation */
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .processing-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .processing-message {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="processing-container">
+        <div class="processing-icon">
+            <img src="iconevirmentencours.jpg" alt="Übertragung läuft">
+            </div>
+        <div class="processing-title">Nur noch ein paar Sekunden...</div>
+        <div class="processing-message">Ihre Übertragung läuft. Wir bestätigen in Kürze, ob der Empfänger das Geld erhalten hat.</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dauer vor der Weiterleitung (10 Sekunden = 10000 Millisekunden)
+            const REDIRECT_DELAY = 10000;
+
+            // Nach der angegebenen Verzögerung weiterleiten
+            setTimeout(function() {
+                // Weiterleiten zur Erfolgsseite der Übertragung
+                window.location.href = 'virementsucces.html';
+            }, REDIRECT_DELAY);
+        });
+    </script>
+
+</body>
+</html>

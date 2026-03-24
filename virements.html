@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Überweisungen - Meine Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-negative: #FF4D4D;
+            --button-bg: #2b2b2b;
+            --button-active-bg: #3d3d3d;
+            --placeholder-color: #555; /* Farbe für das Papierflieger-Icon und den Fehltext */
+            --success-icon-bg: #444; /* Hintergrund für das Erfolgssymbol */
+            --success-icon-color: #7ED957; /* Farbe des Häkchens */
+            --pending-status-color: #FFC107; /* Orange für den Status "In Bearbeitung" */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .virements-container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px; /* Simuliert die Breite eines Smartphone-Bildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Kopfzeile */
+        .virements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-top: 10px; /* Abstand oben für die Kopfzeile */
+        }
+
+        .virements-header .back-arrow {
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .virements-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .virements-header .add-icon {
+            font-size: 2em;
+            color: var(--text-color);
+        }
+
+        /* Registerkarten */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--button-bg);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            color: var(--text-light-gray);
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+        }
+
+        .tab-btn.active {
+            color: var(--text-color);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 3px;
+            background-color: var(--green-accent);
+            border-radius: 2px;
+        }
+
+        /* Konto-Filter-Button */
+        .filter-account-btn {
+            background-color: var(--button-bg);
+            color: var(--text-color);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            white-space: nowrap;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .filter-account-btn .close-icon {
+            font-size: 0.9em;
+            margin-right: 5px;
+            color: var(--text-light-gray);
+        }
+
+        .filter-account-btn .dropdown-icon {
+            font-size: 0.8em;
+            color: var(--text-light-gray);
+            margin-left: 5px;
+        }
+
+        /* Inhaltsbereiche (für Registerkarten) */
+        .tab-content {
+            flex-grow: 1;
+            display: none; /* Standardmäßig verborgen */
+            flex-direction: column;
+            justify-content: flex-start; /* Oben ausrichten bei Inhalt */
+            align-items: center;
+            text-align: center;
+            padding-bottom: 100px;
+        }
+
+        .tab-content.active {
+            display: flex; /* Sichtbar wenn aktiv */
+        }
+
+        /* Inhalt ohne Überweisungen - speziell für "In Bearbeitung" */
+        .no-transfers-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%; /* Gewährleistet volle Breite für Zentrierung */
+            padding-top: 50px; /* Abstand oben */
+        }
+
+        .no-transfers-content .paper-plane-icon {
+            color: var(--placeholder-color);
+            font-size: 4em;
+            margin-bottom: 20px;
+            transform: rotate(-45deg);
+        }
+
+        .no-transfers-content h2 {
+            font-size: 1.5em;
+            margin: 0 0 10px 0;
+        }
+
+        .no-transfers-content p {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            margin: 0;
+            max-width: 80%;
+        }
+
+        /* Liste der vergangenen/stornierten und laufenden Überweisungen */
+        .transfers-list { /* Allgemeine Klasse für Überweisungsliste */
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .transfer-item { /* Einzelne Überweisung (vergangen oder laufend) */
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #2b2b2b;
+        }
+
+        .transfer-item:last-child {
+            border-bottom: none;
+        }
+
+        .transfer-icon-wrapper {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--button-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .transfer-icon {
+            font-size: 1.5em;
+            color: var(--text-color);
+        }
+
+        .status-badge { /* Badges für Status (Häkchen, Kreuz, ausstehend) */
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background-color: var(--success-icon-bg);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--card-bg);
+        }
+
+        .status-badge .fas {
+            font-size: 0.8em;
+        }
+
+        .status-badge.success .fas {
+            color: var(--success-icon-color);
+        }
+        .status-badge.cancelled .fas {
+            color: var(--red-negative);
+        }
+        .status-badge.pending {
+            background-color: var(--pending-status-color); /* Hintergrundfarbe für "In Bearbeitung" */
+            border: 2px solid var(--card-bg);
+        }
+        .status-badge.pending .fas {
+            color: var(--bg-dark); /* Dunkle Farbe für Papierflieger-Icon */
+            font-size: 0.7em; /* Kleiner für den Flieger */
+        }
+
+
+        .transfer-details {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            text-align: left; /* Linksbündiger Text für Details */
+        }
+
+        .transfer-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 3px;
+            color: var(--text-color);
+        }
+
+        .transfer-date-status {
+            font-size: 0.85em;
+            color: var(--text-light-gray);
+        }
+
+        .transfer-amount {
+            font-weight: bold;
+            font-size: 1em;
+            color: var(--red-negative); /* Standardfarbe für negative Beträge */
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Responsives Design für kleinere Bildschirme */
+        @media (max-width: 480px) {
+            .virements-container {
+                padding: 15px;
+            }
+            .virements-header h1 {
+                font-size: 1.6em;
+            }
+            .virements-header .add-icon {
+                font-size: 1.8em;
+            }
+            .tab-btn {
+                font-size: 0.9em;
+                padding: 8px 12px;
+            }
+            .filter-account-btn {
+                font-size: 0.85em;
+                padding: 6px 12px;
+            }
+            .paper-plane-icon {
+                font-size: 3.5em;
+            }
+            .no-transfers-content h2 {
+                font-size: 1.3em;
+            }
+            .no-transfers-content p {
+                font-size: 0.9em;
+            }
+            .transfer-icon-wrapper {
+                width: 40px;
+                height: 40px;
+                margin-right: 10px;
+            }
+            .transfer-icon {
+                font-size: 1.3em;
+            }
+            .transfer-name {
+                font-size: 0.95em;
+            }
+            .transfer-date-status {
+                font-size: 0.8em;
+            }
+            .transfer-amount {
+                font-size: 0.95em;
+            }
+            .status-badge {
+                width: 18px;
+                height: 18px;
+                border: 1px solid var(--card-bg);
+            }
+            .status-badge .fas {
+                font-size: 0.7em;
+            }
+            .status-badge.pending .fas {
+                font-size: 0.6em; /* Anpassung für kleinen Flieger-Badge */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="virements-container">
+        <header class="virements-header">
+            <a href="tableaudebord.html" class="back-arrow"><i class="fas fa-chevron-left"></i></a>
+            <h1>Überweisungen</h1>
+            <a href="effectuervirement.html" class="add-icon"><i class="fas fa-plus"></i></a>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="en-cours">In Bearbeitung</button>
+            <button class="tab-btn" data-tab="passes-annules">Vergangen/Storniert</button>
+        </div>
+
+        <button class="filter-account-btn">
+            <i class="fas fa-times-circle close-icon"></i>
+            <span>Hauptkonto</span>
+            <i class="fas fa-chevron-down dropdown-icon"></i>
+        </button>
+
+        <div id="en-cours" class="tab-content active">
+            <div id="pendingTransfersList" class="transfers-list" style="display: none;">
+                </div>
+            <div id="noPendingTransfersMessage" class="no-transfers-content">
+                <i class="fas fa-paper-plane paper-plane-icon"></i>
+                <h2>Es gibt keine laufenden Überweisungen</h2>
+                <p>Hier finden Sie Ihre nächsten Überweisungen.</p>
+            </div>
+        </div>
+
+        <div id="passes-annules" class="tab-content">
+            <div class="transfers-list">
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Julien Dubois</span>
+                        <span class="transfer-date-status">Ausgeführt : 20. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount">-15 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Annelies Van Damme</span>
+                        <span class="transfer-date-status">Ausgeführt : 18. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount">-22 500,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Thomas Müller</span>
+                        <span class="transfer-date-status">Ausgeführt : 13. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount">-18 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Ursula Meier</span>
+                        <span class="transfer-date-status">Ausgeführt : 07. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount">-10 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Sophie Martin</span>
+                        <span class="transfer-date-status">Ausgeführt : 06. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount negative">-32 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Pieter Janssens</span>
+                        <span class="transfer-date-status">Ausgeführt : 04. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount negative">-20 500,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Katrin Schmidt</span>
+                        <span class="transfer-date-status">Ausgeführt : 02. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount negative">-16 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Marc Dubois</span>
+                        <span class="transfer-date-status">Ausgeführt : 02. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount negative">-11 000,00 EUR</span>
+                </div>
+
+                <div class="transfer-item">
+                    <div class="transfer-icon-wrapper">
+                        <i class="fas fa-wallet transfer-icon"></i>
+                        <div class="status-badge cancelled"><i class="fas fa-times"></i></div>
+                    </div>
+                    <div class="transfer-details">
+                        <span class="transfer-name">Pierre Dupont</span>
+                        <span class="transfer-date-status">Storniert : 01. Juni 2025</span>
+                    </div>
+                    <span class="transfer-amount negative">-50 000,00 EUR</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    this.classList.add('active');
+                    const targetTabId = this.dataset.tab;
+                    document.getElementById(targetTabId).classList.add('active');
+                });
+            });
+
+            // --- Logik zum Anzeigen der "In Bearbeitung" Überweisungen ---
+            const pendingTransfersList = document.getElementById('pendingTransfersList');
+            const noPendingTransfersMessage = document.getElementById('noPendingTransfersMessage');
+
+            function loadPendingTransfers() {
+                const transfers = JSON.parse(localStorage.getItem('pendingTransfers')) || [];
+
+                // Liste vor dem Hinzufügen neuer Elemente leeren
+                pendingTransfersList.innerHTML = ''; 
+
+                if (transfers.length > 0) {
+                    // Liste anzeigen und Nachricht "Keine Überweisungen" ausblenden
+                    pendingTransfersList.style.display = 'block';
+                    noPendingTransfersMessage.style.display = 'none';
+
+                    transfers.forEach(transfer => {
+                        const transferItem = document.createElement('div');
+                        transferItem.classList.add('transfer-item');
+                        transferItem.innerHTML = `
+                            <div class="transfer-icon-wrapper">
+                                <i class="fas fa-wallet transfer-icon"></i>
+                                <div class="status-badge pending">
+                                    <i class="fas fa-paper-plane"></i>
+                                </div>
+                            </div>
+                            <div class="transfer-details">
+                                <span class="transfer-name">${transfer.beneficiaryName}</span>
+                                <span class="transfer-date-status">In Bearbeitung : ${transfer.date} um ${transfer.time}</span>
+                            </div>
+                            <span class="transfer-amount negative">-${parseFloat(transfer.amount).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})} EUR</span>
+                        `;
+                        pendingTransfersList.appendChild(transferItem);
+                    });
+                } else {
+                    // Liste ausblenden und Nachricht "Keine Überweisungen" anzeigen
+                    pendingTransfersList.style.display = 'none';
+                    noPendingTransfersMessage.style.display = 'flex'; /* Flex verwenden für Zentrierung */
+                }
+            }
+
+            // Überweisungen beim initialen Laden der Seite laden
+            loadPendingTransfers();
+
+            // Optional: Möglichkeit, eine Überweisung in den Verlauf zu verschieben
+            // oder sie aus der "In Bearbeitung"-Liste zu entfernen, sobald sie ausgeführt wurde.
+            // Zum Beispiel durch Klicken auf ein Listenelement oder per Hintergrundprozess (ergänzende Logik erforderlich).
+            // Derzeit verbleiben Überweisungen im Status "In Bearbeitung", solange sie im localStorage sind.
+        });
+    </script>
+
+</body>
+</html>

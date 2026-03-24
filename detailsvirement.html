@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Überweisungsdetails</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-light-dark: #1a1a1a;
+            --card-bg: #1c1c1c; /* Hintergrund der Eingabeblöcke */
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --red-negative: #FF4D4D; /* Für Fehlermeldung, wenn das Guthaben überschritten wird */
+            --button-bg: #2b2b2b;
+            --input-bg: #2b2b2b;
+            --input-border: #444;
+            --input-text-color: #ffffff;
+            --input-placeholder-color: #888;
+            --button-primary-bg: #4CAF50; /* Farbe der Schaltfläche „Weiter“ */
+            --button-primary-text: #ffffff;
+            --button-primary-active-bg: #45a049;
+            --toggle-bg-off: #4a4a4a; /* Hintergrundfarbe des deaktivierten Schalters */
+            --toggle-handle-off: #ccc; /* Farbe des Cursors des deaktivierten Schalters */
+            --toggle-bg-on: var(--green-accent); /* Hintergrundfarbe des aktivierten Schalters */
+            --toggle-handle-on: #ffffff; /* Farbe des Cursors des aktivierten Schalters */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .details-container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px; /* Simuliert die Breite eines Mobilbildschirms */
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Kopfzeile */
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-top: 10px;
+        }
+
+        .details-header .back-arrow {
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .details-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .details-header .cancel-button {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Betrag Abschnitt */
+        .amount-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .amount-input-group {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        /* Neuer Stil für das Betragsfeld */
+        .amount-input {
+            width: calc(100% - 40px); /* Passt die Breite an, damit Platz für das €-Symbol bleibt */
+            padding: 10px 0;
+            background-color: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 2em; /* Größere Schriftgröße für den Hauptbetrag */
+            font-weight: bold;
+            text-align: left; /* Text linksbündig */
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .currency-label {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em; /* Größe entspricht dem Betrag */
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .balance-info {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-bottom: 5px; /* Reduzierter Abstand für die Fehlermeldung */
+        }
+
+        .error-message {
+            color: var(--red-negative);
+            font-size: 0.85em;
+            margin-top: 5px;
+            margin-bottom: 15px; /* Abstand vor dem Referenzfeld */
+            display: none; /* Standardmäßig verborgen */
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 0 10px 0;
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid var(--input-border);
+            color: var(--input-text-color);
+            font-size: 1.1em;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            color: var(--input-placeholder-color);
+            font-size: 1.1em;
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: 0;
+            font-size: 0.8em;
+            color: var(--text-light-gray);
+        }
+
+        /* Wiederholungsabschnitt */
+        .recurrence-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px; /* Abstand vor dem Weiter-Button */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recurrence-text {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        /* Toggle-Schalter (CSS für benutzerdefinierten Schalter) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg-off);
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 28px; /* Macht den Schalter rund */
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--toggle-handle-off);
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--toggle-bg-on);
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--toggle-bg-on);
+        }
+
+        input:checked + .slider:before {
+            -webkit-transform: translateX(22px);
+            -ms-transform: translateX(22px);
+            transform: translateX(22px);
+            background-color: var(--toggle-handle-on);
+        }
+
+        /* Weiter-Button */
+        .next-button-wrapper {
+            margin-top: auto; /* Drückt den Button nach unten */
+            padding-top: 20px;
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--button-primary-bg);
+            color: var(--button-primary-text);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .next-button:disabled {
+            background-color: var(--button-bg);
+            color: var(--input-placeholder-color);
+            cursor: not-allowed;
+        }
+
+        .next-button:not(:disabled):hover {
+            background-color: var(--button-primary-active-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="details-container">
+        <header class="details-header">
+            <a href="ajouterbeneficiaire.html" class="back-arrow"><i class="fas fa-chevron-left"></i></a>
+            <h1>Überweisungsdetails</h1>
+            <a href="effectuervirement.html" class="cancel-button">Abbrechen</a>
+        </header>
+
+        <div class="amount-section">
+            <div class="amount-input-group">
+                <input type="number" id="amountInput" class="amount-input" value="0.00" step="0.01" placeholder="0.00">
+                <span class="currency-label">EUR</span>
+            </div>
+            
+            <div class="balance-info">Guthaben : 900.000,00 €</div>
+            <div class="error-message" id="balanceError">Der Betrag übersteigt Ihr verfügbares Guthaben.</div>
+            
+            <div class="input-group">
+                <input type="text" id="reference" placeholder=" ">
+                <label for="reference">Verwendungszweck (für Begünstigten sichtbar)</label>
+            </div>
+        </div>
+
+        <div class="recurrence-section">
+            <span class="recurrence-text">Wiederholung der Überweisung</span>
+            <label class="switch">
+                <input type="checkbox" id="recurrenceToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="next-button-wrapper">
+            <button class="next-button" id="nextButton" disabled>Weiter</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const amountInput = document.getElementById('amountInput');
+            const referenceInput = document.getElementById('reference');
+            const nextButton = document.getElementById('nextButton');
+            const balanceError = document.getElementById('balanceError');
+            const currentBalance = 900000.00; // Maximales Guthaben hier festlegen
+
+            // Funktion zur Überprüfung der Eingaben und Aktualisierung des Zustands von Button und Fehlermeldungen
+            function validateInputs() {
+                const amountValue = parseFloat(amountInput.value);
+                let isValid = true;
+
+                // 1. Überprüfen, ob der Betrag gültig ist (> 0)
+                if (isNaN(amountValue) || amountValue <= 0) {
+                    isValid = false;
+                }
+
+                // 2. Überprüfen, ob der Betrag das Guthaben übersteigt
+                if (amountValue > currentBalance) {
+                    balanceError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    balanceError.style.display = 'none'; // Fehlermeldung ausblenden
+                }
+
+                nextButton.disabled = !isValid; // Button aktivieren oder deaktivieren basierend auf isValid
+            }
+
+            // Event-Listener
+            amountInput.addEventListener('input', validateInputs);
+            // Der Verwendungszweck ist immer optional, daher muss seine Änderung nicht für die Button-Validierung überwacht werden.
+
+            // Klick auf den Weiter-Button verwalten
+            nextButton.addEventListener('click', function() {
+                if (!this.disabled) {
+                    const virementAmount = amountInput.value;
+                    const virementReference = referenceInput.value.trim();
+                    
+                    // Namen des Begünstigten aus localStorage abrufen (gespeichert von ajouterbeneficiaire.html)
+                    let beneficiaryName = 'Unbekannter Begünstigtenname'; // Standardwert
+                    const storedBeneficiaryData = JSON.parse(localStorage.getItem('currentBeneficiaryData'));
+                    if (storedBeneficiaryData && storedBeneficiaryData.name) {
+                        beneficiaryName = storedBeneficiaryData.name;
+                    }
+
+                    const virementData = {
+                        amount: virementAmount,
+                        reference: virementReference,
+                        beneficiaryName: beneficiaryName // Übergeben des Begünstigtennamens zur Bestätigungsseite
+                        // Weitere Daten können hier bei Bedarf hinzugefügt werden (z.B. IBAN)
+                    };
+                    localStorage.setItem('currentVirementData', JSON.stringify(virementData));
+
+                    // Weiterleitung zu confirmationvirement.html
+                    window.location.href = 'confirmationvirement.html';
+                }
+            });
+
+            // Klick auf den Zurück-Pfeil verwalten
+            const backArrow = document.querySelector('.back-arrow');
+            if (backArrow) {
+                backArrow.addEventListener('click', function(event) {
+                    event.preventDefault(); // Verhindert sofortige Weiterleitung
+                    // Optional: Begünstigtendaten beim Zurückgehen löschen
+                    localStorage.removeItem('currentBeneficiaryData'); 
+                    history.back(); // Zurück zur vorherigen Seite (ajouterbeneficiaire.html)
+                });
+            }
+
+            // Klick auf den Abbrechen-Button verwalten
+            const cancelButton = document.querySelector('.cancel-button');
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    // Alle temporären Überweisungsdaten löschen
+                    localStorage.removeItem('currentBeneficiaryData');
+                    localStorage.removeItem('currentVirementData');
+                    window.location.href = 'effectuervirement.html'; // Weiterleitung zur Startseite der Überweisungen
+                });
+            }
+
+
+            // Button-Zustand und Fehlermeldungen beim Laden der Seite initialisieren
+            validateInputs();
+        });
+    </script>
+
+</body>
+</html>

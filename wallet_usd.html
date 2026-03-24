@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USD - Mein Wallet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --card-bg: #1c1c1c;
+            --text-color: #ffffff;
+            --text-light-gray: #bbbbbb;
+            --green-accent: #4CAF50;
+            --icon-bg-dark: #2b2b2b;
+            --us-blue: #0A3161; /* Dunkelblau für die US-Flagge */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex-grow: 1;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Kopfzeile */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .header-icon {
+            font-size: 1.5em;
+            color: var(--text-light-gray);
+            cursor: pointer;
+        }
+
+        .header-cancel {
+            font-size: 1em;
+            color: var(--text-light-gray);
+            text-decoration: none;
+        }
+
+        /* Abschnitt Wallet-Informationen */
+        .wallet-info {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .wallet-logo-usd {
+            background-color: var(--us-blue); /* Blaue Farbe für die US-Flagge */
+            border-radius: 50%; /* Kreis */
+            width: 50px; /* Größe */
+            height: 50px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            overflow: hidden; /* Um die Flagge zu begrenzen */
+        }
+
+        .wallet-logo-usd img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%; /* Sicherstellen, dass das Bild auch rund ist */
+        }
+
+        @media (max-width: 480px) {
+            .wallet-logo-usd {
+                width: 45px;
+                height: 45px;
+            }
+        }
+
+        .wallet-name {
+            font-size: 1.1em;
+            color: var(--text-light-gray);
+            margin-bottom: 5px;
+        }
+
+        .wallet-balance {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .wallet-iban {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .copy-icon {
+            margin-left: 8px;
+            color: var(--green-accent);
+            cursor: pointer;
+        }
+
+        .wallet-actions {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 0.85em;
+            text-align: center;
+            width: 30%;
+        }
+
+        .action-icon-wrapper {
+            background-color: var(--icon-bg-dark);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 1.3em;
+        }
+
+        .action-item .fa-arrow-right-arrow-left {
+            transform: rotate(180deg);
+        }
+        .action-item .fa-plus {
+            color: var(--green-accent);
+        }
+        .action-item .fa-info {
+            color: var(--green-accent);
+        }
+
+        /* Abschnitt internationale Wallets */
+        .international-brief-section {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .international-brief-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .international-brief-title {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .international-brief-flags {
+            display: flex;
+            align-items: center;
+        }
+
+        .international-brief-flags img {
+            height: 20px;
+            margin-left: 5px;
+        }
+
+        .international-brief-section .arrow-icon {
+            font-size: 1em;
+            margin-left: 10px;
+        }
+        .international-brief-text {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+            line-height: 1.4;
+        }
+
+        /* Allgemeine Listenelemente */
+        .list-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+        .list-item:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .list-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .list-item .list-icon {
+            font-size: 1.3em;
+            margin-right: 15px;
+            width: 28px;
+            text-align: center;
+        }
+        .list-item .list-text {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .arrow-icon {
+            font-size: 0.9em;
+            color: var(--text-light-gray);
+        }
+
+        /* Responsive Anpassungen */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            .wallet-balance {
+                font-size: 2.5em;
+            }
+            .wallet-actions {
+                justify-content: space-evenly;
+            }
+            .action-item {
+                font-size: 0.8em;
+                width: auto;
+            }
+            .action-icon-wrapper {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+            .list-item {
+                padding: 12px;
+            }
+            .list-text {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <a href="tableaudebord.html" class="header-icon"><i class="fas fa-times"></i></a>
+            <a href="tableaudebord.html" class="header-cancel">Abbrechen</a>
+        </header>
+
+        <div class="wallet-info">
+            <div class="wallet-logo-usd">
+                <img src="draêauusa.jpg" alt="US-Flagge">
+            </div>
+            <div class="wallet-name">USD</div>
+            <div class="wallet-balance">150 000 $</div>
+            <div class="wallet-iban">
+                <span>GB91 TCCL .... .... .... 72</span>
+                <i class="fas fa-copy copy-icon" title="IBAN kopieren"></i>
+            </div>
+            <div class="wallet-actions">
+                <a href="virements.html" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-arrow-right-arrow-left"></i>
+                    </div>
+                    <span>Neue Überweisung</span>
+                </a>
+                <a href="#" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <span>Wallet aufladen</span>
+                </a>
+                <a href="#" class="action-item">
+                    <div class="action-icon-wrapper">
+                        <i class="fas fa-info"></i>
+                    </div>
+                    <span>RIB herunterladen</span>
+                </a>
+            </div>
+        </div>
+
+        <section class="international-brief-section">
+            <div class="international-brief-header">
+                <h2 class="international-brief-title">Internationale Wallets im Überblick</h2>
+                <div class="international-brief-flags">
+                    <img src="drapeauuk.jpg" alt="Flagge des Vereinigten Königreichs">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Flag_of_Switzerland.svg/1200px-Flag_of_Switzerland.svg.png" alt="Schweizer Flagge">
+                    <img src="draêauusa.jpg" alt="US-Flagge">
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </div>
+            </div>
+            <p class="international-brief-text">
+                Erfahren Sie, wie Sie internationale Zahlungen tätigen und Währungen tauschen.
+            </p>
+        </section>
+
+        <section class="general-options-section">
+            <a href="#" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-download list-icon"></i>
+                    <span class="list-text">Kontoauszug erhalten</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+            <a href="transactions.html" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-exchange-alt list-icon"></i>
+                    <span class="list-text">Transaktionen</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+            <a href="parametres.html" class="list-item">
+                <div class="list-left">
+                    <i class="fas fa-cog list-icon"></i>
+                    <span class="list-text">Einstellungen</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </a>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyIcon = document.querySelector('.copy-icon');
+            if (copyIcon) {
+                copyIcon.addEventListener('click', function() {
+                    const ibanText = this.previousElementSibling.textContent.trim();
+                    navigator.clipboard.writeText(ibanText).then(() => {
+                        alert('IBAN kopiert!');
+                    }).catch(err => {
+                        console.error('Kopierfehler: ', err);
+                        alert('Fehler beim Kopieren der IBAN.');
+                    });
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
